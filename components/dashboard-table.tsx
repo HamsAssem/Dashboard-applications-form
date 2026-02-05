@@ -51,7 +51,7 @@ const columnDefinitions: Record<string, Array<{ key: string; label: string; type
     { key: 'when_can_start', label: 'When Can Start', type: 'text' },
     { key: 'rating', label: 'Rating', type: 'rating' },
     { key: 'comment', label: 'Comment', type: 'comment' },
-    { key: 'status', label: 'Status', type: 'text' },
+    { key: 'status', label: 'Status', type: 'select' },
   ],
   
   // Receptionist columns
@@ -298,6 +298,19 @@ export function DashboardTable({
       return value ? `${value}/10` : '-';
     }
     
+    // Format status values
+    const statusLabels: Record<string, string> = {
+      'interview1': 'Interview 1',
+      'interview2': 'Interview 2',
+      'accepted': 'Accepted',
+      'rejected': 'Rejected',
+      'processing': 'Processing',
+    };
+    const valueStr = String(value).toLowerCase().trim();
+    if (statusLabels[valueStr]) {
+      return statusLabels[valueStr];
+    }
+    
     if (Array.isArray(value)) {
       return value.join(', ');
     }
@@ -311,6 +324,10 @@ export function DashboardTable({
 
   // Define all valid options for select fields based on form options
   const getSelectOptions = (columnKey: string): string[] => {
+    // Status options
+    if (columnKey === 'status') {
+      return ['interview1', 'interview2', 'accepted', 'rejected', 'processing'];
+    }
     const optionMap: Record<string, string[]> = {
       'currently_employed': ['yes-fulltime', 'yes-parttime', 'no'],
       'work_availability': ['full-time', 'part-time', 'flexible'],
@@ -479,6 +496,11 @@ export function DashboardTable({
                       '3': '3',
                       '4': '4',
                       '5': '5 - Excellent',
+                      'interview1': 'Interview 1',
+                      'interview2': 'Interview 2',
+                      'accepted': 'Accepted',
+                      'rejected': 'Rejected',
+                      'processing': 'Processing',
                     };
                     return labelMap[value] || value.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
                   };
@@ -625,15 +647,22 @@ export function DashboardTable({
                                   autoFocus
                                 />
                               )}
-                              {(column.type === 'comment' || column.key === 'status') && (
-                                <Input
-                                  type="text"
+                              {column.key === 'status' && (
+                                <Select
                                   value={editValues[editKey] || ''}
-                                  onChange={(e) => setEditValues({ ...editValues, [editKey]: e.target.value })}
-                                  className="w-48 h-8 text-xs"
-                                  placeholder={column.key === 'status' ? 'Enter status' : 'Enter comment'}
-                                  autoFocus
-                                />
+                                  onValueChange={(value) => setEditValues({ ...editValues, [editKey]: value })}
+                                >
+                                  <SelectTrigger className="w-48 h-8 text-xs">
+                                    <SelectValue placeholder="Select status" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="interview1">Interview 1</SelectItem>
+                                    <SelectItem value="interview2">Interview 2</SelectItem>
+                                    <SelectItem value="accepted">Accepted</SelectItem>
+                                    <SelectItem value="rejected">Rejected</SelectItem>
+                                    <SelectItem value="processing">Processing</SelectItem>
+                                  </SelectContent>
+                                </Select>
                               )}
                               <button
                                 onClick={() => handleCellSave(app.id, column.key)}
