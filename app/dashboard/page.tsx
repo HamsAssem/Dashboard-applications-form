@@ -262,7 +262,7 @@ export default function DashboardPage() {
     }
   };
 
-  const jobTitles = Array.from(new Set(applications.map(app => app.job_title).filter(Boolean)));
+  const jobTitles = Array.from(new Set(applications.map(app => app.job_title).filter(Boolean))).filter(title => title.toLowerCase() !== 'test');
 
   if (loading) {
     return (
